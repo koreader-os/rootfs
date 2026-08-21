@@ -1,0 +1,67 @@
+#!/bin/sh
+
+# try to make sure /mnt/onboard and /data/init_bin are unmounted
+
+pids=$(pidof koreader.sh)
+[ -n "$pids" ] && kill $pids
+
+timeout=10
+while [ "$timeout" -gt 0 ]; do
+    if ! pidof koreader.sh >/dev/null; then
+        break
+    fi
+
+    sleep 1
+    timeout=$((timeout - 1))
+done
+
+if pidof koreader.sh; then
+    echo "koreader.sh is still running after timeout"
+    echo "sending SIGKILL..."
+    pids=$(pidof koreader.sh)
+    [ -n "$pids" ] && kill -9 $pids
+    sleep 0.1
+fi
+
+if pidof koreader.sh; then
+    echo "failed to stop koreader.sh"
+    exit 1
+fi
+
+pids=$(pidof reader.lua)
+[ -n "$pids" ] && kill $pids
+pids=$(pidof dropbear)
+[ -n "$pids" ] && kill $pids
+
+timeout=10
+while [ "$timeout" -gt 0 ]; do
+    if ! pidof reader.lua dropbear >/dev/null; then
+        break
+    fi
+
+    sleep 1
+    timeout=$((timeout - 1))
+done
+
+if pidof reader.lua dropbear; then
+    echo "processes are still using /mnt/onboard after timeout"
+    echo "sending SIGKILL..."
+    pids=$(pidof reader.lua)
+    [ -n "$pids" ] && kill -9 $pids
+    pids=$(pidof dropbear)
+    [ -n "$pids" ] && kill -9 $pids
+    sleep 0.1
+fi
+
+if pidof reader.lua dropbear; then
+    echo "failed to stop processes using /mnt/onboard"
+    exit 1
+fi
+
+if mountpoint -q /mnt/onboard; then
+    umount /mnt/onboard
+fi
+
+if mountpoint -q /data/init_bin; then
+    umount /data/init_bin
+fi
