@@ -5,6 +5,7 @@ mount -o remount,rw,noatime /dev/mmcblk0p10 /
 mount -t proc proc /proc
 mount -t sysfs sysfs /sys
 mount -t tmpfs tmpfs /tmp
+mount -t configfs configfs /sys/kernel/config
 
 mount -o ro /dev/mmcblk0p8 /data/init_bin
 
