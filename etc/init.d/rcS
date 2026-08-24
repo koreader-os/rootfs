@@ -13,5 +13,18 @@ mount -t vfat -o noatime,utf8 /dev/mmcblk0p12 /mnt/onboard
 
 hostname kobo
 
+export PLATFORM=mt8113t-ntx
+export WIFI_MODULE=wlan_drv_gen4m
+export INTERFACE=wlan0
+mkdir -p /dev/disk/by-partlabel
+ln -s /dev/mmcblk0p3 /dev/disk/by-partlabel/nvram
+/sbin/nvram_daemon
+insmod drivers/mt8113t-ntx/mt66xx/wmt_drv.ko
+insmod drivers/mt8113t-ntx/mt66xx/wmt_chrdev_wifi.ko
+insmod drivers/mt8113t-ntx/mt66xx/wmt_cdev_bt.ko
+insmod drivers/mt8113t-ntx/mt66xx/wlan_drv_gen4m.ko
+/usr/bin/wmt_loader &
+/usr/bin/wmt_launcher -p /lib/firmware &
+
 /mnt/onboard/.adds/koreader/fbink -fk
 /mnt/onboard/.adds/koreader/koreader.sh &
